@@ -1,0 +1,540 @@
+/* Night Watch Lighthouse — all presentation for the cottage scene. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0a1220;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #f2e9d8;
+}
+
+.hidden { display: none !important; }
+
+/* The 1280x800 stage: the painting fills it, everything else overlays it. */
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 800px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #0a1220;
+  user-select: none;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 800px;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---- Light effects once the lamp burns ---- */
+
+#lampGlow {
+  position: absolute;
+  left: 38%;
+  top: 34%;
+  width: 480px;
+  height: 480px;
+  margin-left: -240px;
+  margin-top: -240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 90, 0.55) 0%, rgba(255, 170, 60, 0.22) 45%, rgba(255, 170, 60, 0) 70%);
+  pointer-events: none;
+  animation: glowPulse 3s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+#beam {
+  position: absolute;
+  left: 640px;
+  top: 300px;
+  width: 900px;
+  height: 130px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(255, 226, 150, 0.85), rgba(255, 226, 150, 0.12) 75%, rgba(255, 226, 150, 0));
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+  pointer-events: none;
+  animation: beamSweep 7s ease-in-out infinite alternate;
+}
+
+@keyframes beamSweep {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(10deg); }
+}
+
+#ship {
+  position: absolute;
+  left: 600px;
+  top: 400px;
+  width: 200px;
+  height: 82px;
+  filter: drop-shadow(0 0 12px rgba(255, 220, 140, 0.8));
+  animation: shipSail 9s ease-in-out forwards;
+}
+
+@keyframes shipSail {
+  from { transform: translateX(260px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ---- Hotspots ---- */
+
+.hotspot {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.hotspot-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgba(255, 214, 130, 0.0);
+  border-radius: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  animation: ringPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0%, 100% { border-color: rgba(255, 214, 130, 0.25); }
+  50% { border-color: rgba(255, 214, 130, 0.65); }
+}
+
+.hotspot:hover .hotspot-ring,
+.hotspot:focus-visible .hotspot-ring {
+  border-style: solid;
+  border-color: #ffd682;
+  background: rgba(255, 214, 130, 0.14);
+  box-shadow: 0 0 18px rgba(255, 214, 130, 0.45);
+  animation: none;
+}
+
+.hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 14px;
+  font-style: italic;
+  color: #ffe9b0;
+  background: rgba(10, 16, 28, 0.78);
+  border: 1px solid rgba(255, 214, 130, 0.5);
+  border-radius: 10px;
+  padding: 2px 10px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hotspot:hover .hotspot-label,
+.hotspot:focus-visible .hotspot-label {
+  opacity: 1;
+  background: rgba(10, 16, 28, 0.95);
+}
+
+/* Labels that would fall behind the bottom panels sit above their hotspot. */
+.hotspot.label-top .hotspot-label {
+  bottom: auto;
+  top: -26px;
+}
+
+.hotspot.taken { display: none; }
+
+/* Hotspot positions, matched to the painting (1280x800). */
+#hotspot-locker  { left: 3%;  top: 11%; width: 19%; height: 39%; }
+#hotspot-key     { left: 16.5%; top: 30%; width: 6%;  height: 16%; z-index: 6; }
+#hotspot-lamp    { left: 42%; top: 44%; width: 8%;  height: 29%; }
+#hotspot-logbook { left: 4%;  top: 67%; width: 28%; height: 15%; }
+#hotspot-radio   { left: 27%; top: 57%; width: 12%; height: 17%; }
+#hotspot-matches { left: 39.5%; top: 76%; width: 5%; height: 6%; }
+#hotspot-keeper  { left: 70%; top: 18%; width: 24%; height: 62%; }
+
+/* The little matchbox drawn on the table. */
+.matchbox {
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  width: 52px;
+  height: 30px;
+  background: #a33327;
+  border: 2px solid #5d1a12;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.matchbox-stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 6px;
+  background: #e8dcc0;
+}
+
+/* ---- Title, goal, restart ---- */
+
+#titleCard {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  z-index: 8;
+  background: rgba(8, 13, 24, 0.72);
+  border: 1px solid rgba(255, 214, 130, 0.35);
+  border-radius: 12px;
+  padding: 10px 16px 12px;
+}
+
+#titleCard h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.5px;
+  color: #ffe9b0;
+}
+
+#goalLine {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-style: italic;
+  color: #d8cdb4;
+}
+
+#restartButton {
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  z-index: 8;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  color: #ffe9b0;
+  background: rgba(8, 13, 24, 0.72);
+  border: 1px solid rgba(255, 214, 130, 0.5);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+#restartButton:hover { background: rgba(40, 32, 16, 0.9); }
+
+/* ---- Overlays: logbook, locker, win ---- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 16, 0.55);
+  cursor: pointer;
+}
+
+.paper {
+  width: 620px;
+  background: #efe3c2;
+  color: #3a2c1c;
+  border-radius: 6px;
+  padding: 34px 44px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+  transform: rotate(-1deg);
+}
+
+.paper h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  border-bottom: 2px solid #b39b6d;
+  padding-bottom: 8px;
+}
+
+.handwritten {
+  font-family: "Segoe Script", "Bradley Hand", cursive;
+  font-size: 21px;
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+
+.signature { text-align: right; }
+
+.overlay-hint {
+  font-size: 14px;
+  font-style: italic;
+  color: #6b5836;
+  text-align: center;
+  margin: 10px 0 0;
+}
+
+.locker-inner {
+  width: 460px;
+  background: #2b1f14;
+  border: 3px solid #6b4f2a;
+  border-radius: 10px;
+  padding: 28px 32px;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+}
+
+.locker-inner h2 {
+  margin: 0 0 18px;
+  color: #ffe9b0;
+  font-size: 24px;
+}
+
+.locker-inner .overlay-hint { color: #cbb98d; }
+
+#oilCan {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.oil-can {
+  display: block;
+  width: 120px;
+  height: 150px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #8a6d2f, #c9a44a 55%, #7a5c22);
+  border-radius: 14px 14px 10px 10px;
+  border: 3px solid #4a3410;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.oil-can::before {
+  content: "";
+  position: absolute;
+  left: 44px;
+  top: -26px;
+  width: 32px;
+  height: 26px;
+  background: #c9a44a;
+  border: 3px solid #4a3410;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+
+.oil-can::after {
+  content: "OIL";
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  transform: translateX(-50%);
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #3a2a08;
+}
+
+#oilCan:hover .oil-can { filter: brightness(1.2); }
+
+/* ---- Win banner ---- */
+
+#winBanner {
+  position: absolute;
+  left: 24px;
+  top: 108px;
+  z-index: 30;
+  width: 560px;
+  text-align: left;
+  background: rgba(8, 14, 26, 0.92);
+  border: 2px solid #ffd682;
+  border-radius: 16px;
+  padding: 30px 36px;
+  box-shadow: 0 0 60px rgba(255, 200, 90, 0.35);
+}
+
+#winBanner h2 {
+  margin: 0 0 10px;
+  font-size: 34px;
+  color: #ffe9b0;
+}
+
+#winBanner p { font-size: 18px; line-height: 1.5; margin: 0 0 10px; }
+
+.win-sub { font-style: italic; color: #d8cdb4; }
+
+#playAgainButton {
+  margin-top: 12px;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  color: #1a1206;
+  background: #ffd682;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 26px;
+  cursor: pointer;
+}
+
+#playAgainButton:hover { background: #ffe1a1; }
+
+/* ---- Screenshot presets: freeze ambient motion at its final state ---- */
+
+#stage.shot-static #ship { animation: none; transform: none; opacity: 1; }
+#stage.shot-static #beam { animation: none; transform: rotate(-4deg); }
+#stage.shot-static #lampGlow { animation: none; opacity: 1; }
+#stage.shot-static .hotspot-ring { animation: none; border-color: rgba(255, 214, 130, 0.5); }
+
+/* ---- Dialogue box and inventory strip ---- */
+
+#dialogueBox {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 780px;
+  min-height: 118px;
+  z-index: 10;
+  background: rgba(8, 13, 24, 0.88);
+  border: 1px solid rgba(255, 214, 130, 0.55);
+  border-radius: 12px;
+  padding: 14px 20px 12px;
+  cursor: pointer;
+}
+
+#dialogueSpeaker {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffd682;
+}
+
+#dialogueText {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+#dialogueHint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-style: italic;
+  color: #b8ab8d;
+  text-align: right;
+}
+
+#inventoryBar {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 440px;
+  min-height: 118px;
+  z-index: 10;
+  background: rgba(8, 13, 24, 0.88);
+  border: 1px solid rgba(255, 214, 130, 0.55);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+#inventoryTitle {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffd682;
+}
+
+#inventorySlots {
+  display: flex;
+  gap: 12px;
+}
+
+.inventory-slot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  color: #f2e9d8;
+  background: rgba(255, 214, 130, 0.08);
+  border: 1px dashed rgba(255, 214, 130, 0.4);
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: default;
+  text-align: left;
+}
+
+.inventory-slot.empty { opacity: 0.38; }
+
+.inventory-slot.filled { cursor: pointer; }
+
+.inventory-slot.filled:hover { background: rgba(255, 214, 130, 0.18); }
+
+.inventory-slot.selected {
+  border: 2px solid #ffd682;
+  background: rgba(255, 214, 130, 0.25);
+  box-shadow: 0 0 14px rgba(255, 214, 130, 0.5);
+}
+
+.item-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  position: relative;
+}
+
+.item-key::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border: 4px solid #e8c25a;
+  border-radius: 50%;
+}
+
+.item-key::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 15px;
+  width: 16px;
+  height: 4px;
+  background: #e8c25a;
+  box-shadow: 0 7px 0 #e8c25a;
+}
+
+.item-matches::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 2px;
+  width: 5px;
+  height: 26px;
+  background: #e8dcc0;
+  transform: rotate(18deg);
+  box-shadow: -8px 3px 0 #e8dcc0;
+}
+
+.item-matches::after {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  background: #c0392b;
+  border-radius: 50%;
+  box-shadow: -8px 3px 0 #c0392b;
+}
+
+.item-name { white-space: nowrap; }
+
+#inventoryHint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-style: italic;
+  color: #b8ab8d;
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Watch Lighthouse — 守夜灯塔</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <img id="scene" src="assets/scene.jpg" alt="A lighthouse keeper's cottage at night: wooden table, logbook, radio, oil lamp, and a window onto a foggy sea">
+
+  <!-- Light effects, shown once the lamp burns -->
+  <div id="lampGlow" class="hidden" aria-hidden="true"></div>
+  <div id="beam" class="hidden" aria-hidden="true"></div>
+  <svg id="ship" class="hidden" viewBox="0 0 220 90" aria-hidden="true">
+    <path d="M20 62 L200 62 L185 82 L35 82 Z" fill="#0b1526"/>
+    <rect x="104" y="14" width="7" height="50" fill="#0b1526"/>
+    <path d="M111 16 L150 52 L111 52 Z" fill="#e8e2c8"/>
+    <path d="M104 22 L76 52 L104 52 Z" fill="#cfc39a"/>
+    <circle cx="108" cy="8" r="4" fill="#ffd98a"/>
+  </svg>
+
+  <!-- Clickable hotspots over the painted scene -->
+  <button class="hotspot" id="hotspot-locker" data-hotspot="locker" type="button" aria-label="Wooden locker">
+    <span class="hotspot-ring"></span><span class="hotspot-label">Locker</span>
+  </button>
+  <button class="hotspot" id="hotspot-key" data-hotspot="key" type="button" aria-label="Brass key on the wall">
+    <span class="hotspot-ring"></span><span class="hotspot-label">Brass Key</span>
+  </button>
+  <button class="hotspot" id="hotspot-lamp" data-hotspot="lamp" type="button" aria-label="Oil lamp on the table">
+    <span class="hotspot-ring"></span><span class="hotspot-label">Oil Lamp</span>
+  </button>
+  <button class="hotspot label-top" id="hotspot-logbook" data-hotspot="logbook" type="button" aria-label="Captain's logbook">
+    <span class="hotspot-ring"></span><span class="hotspot-label">Logbook</span>
+  </button>
+  <button class="hotspot" id="hotspot-radio" data-hotspot="radio" type="button" aria-label="Radio">
+    <span class="hotspot-ring"></span><span class="hotspot-label">Radio</span>
+  </button>
+  <button class="hotspot hotspot-item label-top" id="hotspot-matches" data-hotspot="matches" type="button" aria-label="Box of matches on the table">
+    <span class="matchbox" aria-hidden="true"><span class="matchbox-stripe"></span></span>
+    <span class="hotspot-ring"></span><span class="hotspot-label">Matches</span>
+  </button>
+  <button class="hotspot label-top" id="hotspot-keeper" data-hotspot="keeper" type="button" aria-label="Keeper Eli">
+    <span class="hotspot-ring"></span><span class="hotspot-label">Keeper Eli</span>
+  </button>
+
+  <!-- Title and goal -->
+  <div id="titleCard">
+    <h1>守夜灯塔 · Night Watch Lighthouse</h1>
+    <p id="goalLine">Goal: light the lamp and guide the ship home.</p>
+  </div>
+  <button id="restartButton" type="button">↻ Restart</button>
+
+  <!-- Logbook overlay: the keeper's handwritten note -->
+  <div id="logbookOverlay" class="overlay hidden" role="dialog" aria-label="Logbook page">
+    <div class="paper">
+      <h2>Keeper's Log — 7 December</h2>
+      <p class="handwritten">Fog thick as wool tonight. Lamp's gone out again —
+      wick dry, tank empty. Spare oil is in the locker. Key hangs by
+      the shutter. Matches on the table. Light her before the tide turns.</p>
+      <p class="handwritten signature">— E.</p>
+      <p class="overlay-hint">Click anywhere to close the logbook.</p>
+    </div>
+  </div>
+
+  <!-- Locker overlay: the oil can inside -->
+  <div id="lockerOverlay" class="overlay hidden" role="dialog" aria-label="Locker">
+    <div class="locker-inner">
+      <h2>Oil Locker</h2>
+      <button id="oilCan" type="button" aria-label="Take the lamp oil">
+        <span class="oil-can" aria-hidden="true"></span>
+        <span class="overlay-hint">Lamp oil — click to take it</span>
+      </button>
+      <p class="overlay-hint">Click outside the can to close the locker.</p>
+    </div>
+  </div>
+
+  <!-- Win banner -->
+  <div id="winBanner" class="hidden" role="dialog" aria-label="Night watch complete">
+    <h2>The light is burning.</h2>
+    <p>The beam sweeps the fog — and there she is, the ship coming home.</p>
+    <p class="win-sub">Night Watch complete. Thank you for keeping the light, Keeper Eli.</p>
+    <button id="playAgainButton" type="button">Play again</button>
+  </div>
+
+  <!-- Dialogue box and inventory strip -->
+  <div id="dialogueBox">
+    <p id="dialogueSpeaker">Keeper Eli</p>
+    <p id="dialogueText">Fog's thick tonight, and the lamp's gone dark. Something out there needs the light.</p>
+    <p id="dialogueHint">Click to continue ▸</p>
+  </div>
+  <div id="inventoryBar" aria-label="Inventory">
+    <p id="inventoryTitle">Inventory</p>
+    <div id="inventorySlots">
+      <button class="inventory-slot empty" id="slot-key" data-item="key" type="button" aria-label="Brass key slot">
+        <span class="item-icon item-key" aria-hidden="true"></span>
+        <span class="item-name">Brass Key</span>
+      </button>
+      <button class="inventory-slot empty" id="slot-matches" data-item="matches" type="button" aria-label="Matches slot">
+        <span class="item-icon item-matches" aria-hidden="true"></span>
+        <span class="item-name">Matches</span>
+      </button>
+    </div>
+    <p id="inventoryHint">Click an item, then click where to use it.</p>
+  </div>
+</div>
+
+<script src="js/dialogue.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/hotspots.js"></script>
+<script src="js/shots.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
